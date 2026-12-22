@@ -20,8 +20,9 @@ On December 21, 2026, 20 teams attempted six missions with **Unitree G1** and **
 - [🎬 Top 5 Replays](#top-five-replays)
 - [🏅 Awards](#awards)
 - [🏆 Competition Result Table](#results)
-- [⌨️ MuJoCo Viewer Controls](#viewer-controls)
-- [🛠️ Implementation Guide](#implementation-guide)
+- [💡 Additional Guides & Tips](#additional-guides)
+  - [⌨️ MuJoCo Viewer Controls](#viewer-controls)
+  - [🛠️ Implementation Guide](#implementation-guide)
 
 <a name="components"></a>
 
@@ -368,29 +369,43 @@ Final times include respawn penalties. `O` indicates a successful mission and `X
 | 20 | WhereAmI? (Team 14) | 25 | 16:25.65 | O | O | X | X | X | X |
 | | **Mean / Success Rate** | **77.25** | **08:07.42** | **95%** | **95%** | **75%** | **90%** | **65%** | **60%** |
 
+<a name="additional-guides"></a>
+
+## 💡 Additional Guides & Tips
+
 <a name="viewer-controls"></a>
 
-## ⌨️ MuJoCo Viewer Controls
+### ⌨️ MuJoCo Viewer Controls
 
-| Key | Action |
-| :---: | --- |
-| `1`–`6` | Move G1 to the corresponding mission's starting point. |
-| `G` | Press `G`, then double-click the floor to place G1 there. Press `G` again to cancel. |
-| `B` | Respawn G1 at the default starting pose `(16, 11)`, yaw `0°`. This counts as a respawn. |
-| `R` | Draw a new target point, cone order and target color, room layout, ball, pencil and holder positions, and cliff gap order. G1 stays in place. The gap order stays fixed while G1 is on the cliff course. |
-| `J` | Toggle the green success regions. |
-| `K` | Toggle the random spawn regions, including the tabletop zones. |
-| `F` | Toggle the world origin, G1 start frame, door centers, and cone centers. |
+**Position G1**
+
+- Press `1`–`6` to move G1 to the corresponding mission's starting point.
+- Press `G`, then double-click the floor to place G1 there. Press `G` again to cancel.
+- Press `B` to respawn at `(16, 11)` with a yaw of `0°`. This counts as a respawn.
+
+**Randomize and inspect the arena**
+
+- Press `R` to resample the target point, cone order and target color, room layout, ball, pencil and holder positions, and cliff gap order. G1 stays in place, and the gap order stays fixed while it is on the cliff course.
+- Press `J` to toggle the green success regions or `K` to toggle the random spawn regions, including the tabletop zones.
+- Press `F` to toggle the world origin, G1 start frame, door centers, and cone centers.
 
 These overlays are visible in the viewer only. Sensor observations are unaffected.
 
 <a name="implementation-guide"></a>
 
-## 🛠️ Implementation Guide
+### 🛠️ Implementation Guide
 
-### Execution Flow
+#### Execution Flow
 
 ```mermaid
+---
+config:
+  theme: neutral
+  flowchart:
+    nodeSpacing: 24
+    rankSpacing: 26
+    padding: 8
+---
 flowchart TD
     subgraph Setup["Startup · main.py --llm-web"]
         direction LR
@@ -405,9 +420,14 @@ flowchart TD
         Run["MissionN.run() reads self.params and executes the mission"] --> Judge["Referee records the verdict and time"]
     end
     Setup --> Planning --> Execution --> Results["Finalize the JSON summary in src/results/"]
+    classDef default fill:#f8fafc,stroke:#94a3b8,color:#0f172a
+    style Setup fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
+    style Planning fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
+    style Execution fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
+    linkStyle default stroke:#64748b,stroke-width:1px
 ```
 
-### Directory Layout
+#### Directory Layout
 
 ```text
 src/
@@ -430,7 +450,7 @@ src/
 
 Put team-specific code, maps, model files, and ROS 2 packages under `src/custom/`. The runner loads missions and the planner from the paths above. Keep the `MissionN` class name, the `plan(instruction)` function, and `bringup.launch.py` at their expected entry points.
 
-### Writing a Mission
+#### Writing a Mission
 
 Keep the starter module's imports and standalone entry point. The example below shows how Mission 2 subscribes to the camera and reads its target color. Implement cone detection and navigation inside `run()`.
 
@@ -465,7 +485,7 @@ class Mission2(Mission):
 - Set timeouts for sensor data and server responses so the runner can advance to the next mission. Stop G1 before returning the result for judging.
 - For Mission 4, return the three room labels in descending world-frame y order using `self.result(rooms=[...])`.
 
-### Writing the Planner
+#### Writing the Planner
 
 Implement `plan(instruction)` in [`custom/planner/planner.py`](src/custom/planner/planner.py). For an instruction to approach the blue cone, score a goal, and then walk to `(14.2, 7.7)`, the return value is:
 
@@ -482,11 +502,11 @@ Implement `plan(instruction)` in [`custom/planner/planner.py`](src/custom/planne
 
 In `--llm-web` mode, extract the target coordinates and cone color from the instruction. The practice fields `self.m1_goal` and `self.m2_color` are `None` in that mode.
 
-### Launching Shared ROS 2 Nodes
+#### Launching Shared ROS 2 Nodes
 
 Add localization, navigation, or perception nodes to `LaunchDescription([...])` in [`custom/bringup.launch.py`](src/custom/bringup.launch.py). `main.py` launches it once after the simulator is ready and shuts it down when the runner exits. The nodes can serve every mission in the plan.
 
-### Sensor Placement
+#### Sensor Placement
 
 Use the `sensors` section of [`custom/robot.yaml`](src/custom/robot.yaml) to change camera and LiDAR mounts.
 
@@ -499,7 +519,7 @@ Use the `sensors` section of [`custom/robot.yaml`](src/custom/robot.yaml) to cha
 
 Camera quaternions use `(w, x, y, z)` order. See `robot.yaml` for the complete default poses.
 
-### Adding Dependencies
+#### Adding Dependencies
 
 | Dependency | Where to declare it | How to apply it from the repository root |
 | --- | --- | --- |
@@ -509,7 +529,7 @@ Camera quaternions use `(w, x, y, z)` order. See `robot.yaml` for the complete d
 
 Keep runtime assets with the team code. Resolve paths relative to the module that uses them, for example `Path(__file__).resolve().parent / "maps" / "map.yaml"`.
 
-### Walking Policy and Speed Limits
+#### Walking Policy and Speed Limits
 
 The `walking` section of [`custom/robot.yaml`](src/custom/robot.yaml) is read at startup. `main.py` passes the settings to the simulator as `--policy` and `--max-vel`.
 
@@ -522,7 +542,7 @@ The `walking` section of [`custom/robot.yaml`](src/custom/robot.yaml) is read at
 
 A replacement must match the [29-DoF policy interface](src/ros2_bridge/tools/g1_walk_policy_29dof.py). Its observations include base angular velocity, gravity direction, commanded velocity, gait phase, joint position offsets, joint velocities, and the previous action. The output contains targets for 29 joints. Practice with `--sim-only` and [keyboard teleoperation](src/environment/robots/control/g1/teleop_wasd.py) when checking a policy or speed setting.
 
-### Additional Policy Files
+#### Additional Policy Files
 
 List additional policy files or directories under `policies` in `robot.yaml` using paths relative to `src/custom/`.
 
