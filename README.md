@@ -8,8 +8,8 @@
 
 ## 📋 Table of Contents
 
-- [🧩 제공 기능](#components)
-- [🖥️ Environment](#environment)
+- [🧩 Components](#components)
+- [🖥️ Prerequisites](#prerequisites)
 - [📥 설치](#installation)
 - [🚀 실행](#usage)
 - [🏟️ Final Competition](#final-competition)
@@ -20,22 +20,64 @@
 
 <a name="components"></a>
 
-## 제공 기능
+## Components
 
-- **MuJoCo 시뮬레이션**에서 Unitree G1과 Franka Panda로 여섯 미션을 연습할 수 있습니다. [경기 환경과 미션](#final-competition)
-- **ROS 2 브리지와 기본 보행 정책**으로 LiDAR·RGB-D·IMU를 읽고, `/cmd_vel`로 G1을 걷게 하거나 관절 명령으로 G1과 Panda를 제어할 수 있습니다. [ROS 2 브리지](src/ros2_bridge/)
-- **자연어 명령 실행기**는 Streamlit으로 영어 명령을 받아, 팀 플래너가 반환한 순서대로 미션을 실행합니다. [실행 방법](#usage)
-- **자동 판정기**는 미션별 성공 여부, 경과 시간, 리스폰 페널티를 기록합니다. [판정기 코드](src/referee.py)
-- **Panda 시연 수집기**로 카메라 영상과 로봇 상태·액션을 기록하고, 이를 LeRobot 학습 데이터로 변환할 수 있습니다. [수집·변환 도구](src/tools/)
+### 1. [`src/environment/`](src/environment/)
 
-<a name="environment"></a>
+MuJoCo에서 여섯 미션을 수행하는 데 필요한 경기장과 로봇 모델을 제공합니다.
 
-## Environment
+- 중앙 복도와 여섯 개의 방으로 구성된 실내 경기장
+- Unitree G1과 Franka Panda의 모델 및 환경 자산
+- 키보드로 G1을 조종하는 [연습 도구](src/environment/robots/control/g1/teleop_wasd.py)
 
-- **OS** · Ubuntu 22.04
-- **ROS 2** · Humble Desktop
-- **Python** · 3.10, Conda 환경
-- **Simulator** · MuJoCo 3.7.0
+### 2. [`src/ros2_bridge/`](src/ros2_bridge/)
+
+MuJoCo 시뮬레이터와 ROS 2 사이에서 센서값과 제어 명령을 전달합니다.
+
+- G1 LiDAR·RGB-D·IMU, Panda의 3인칭·손목 카메라, 두 로봇의 관절 상태 토픽
+- `/cmd_vel` 기반 G1 속도 제어 및 [기본 보행 정책](src/environment/robots/control/g1/walking/g1_29dof_velocity.onnx)
+- G1 관절 목표와 PD 게인 제어, Panda 관절·말단·그리퍼 제어
+
+### 3. [`src/main.py`](src/main.py) · [`src/web/`](src/web/)
+
+시뮬레이터를 실행하고, 영어 자연어 명령을 받아 미션을 하나씩 실행합니다.
+
+- 시뮬레이터 단독 실행, 지정 미션 연습, 자연어 명령 모드
+- Streamlit 입력 화면과 팀 플래너 연동
+- 모드·화면·판정 설정을 담은 [`main_config.yaml`](src/main_config.yaml)과 배치 입력용 [`scenarios/`](src/scenarios/)
+
+### 4. [`src/custom/`](src/custom/)
+
+참가팀이 자체 플래너와 미션 로직을 구현하는 시작 코드를 제공합니다.
+
+- [`planner.py`](src/custom/planner/planner.py)의 `plan(instruction)` 템플릿과 `mission_1/`–`mission_6/`의 미션 템플릿
+- [`bringup.launch.py`](src/custom/bringup.launch.py)의 팀 ROS 2 노드 실행 설정
+- [`robot.yaml`](src/custom/robot.yaml)의 센서 배치, 보행 속도 상한, 정책 경로 설정
+
+### 5. [`src/mission_api.py`](src/mission_api.py) · [`src/referee.py`](src/referee.py)
+
+미션의 공통 인터페이스와 자동 판정·기록 기능을 제공합니다.
+
+- 미션 시작, G1 속도 명령, 위치 조회 및 결과 반환을 위한 Python API
+- 시뮬레이터 상태를 기준으로 한 미션별 성공 판정
+- 수행 시간과 리스폰 페널티 계산, `src/results/`에 JSON 기록 저장
+
+### 6. [`src/tools/`](src/tools/) · [`src/openpi/`](src/openpi/)
+
+Panda 시연을 기록하고 정책 학습에 사용할 데이터셋으로 변환하는 도구입니다.
+
+- TeleDex 조작 중 두 카메라 영상, 로봇 상태와 액션을 HDF5로 저장
+- Panda 시연을 LeRobot 데이터셋으로 변환
+- 정책 학습과 서빙을 위한 [OpenPI 참고 코드](src/openpi/README.md)
+
+<a name="prerequisites"></a>
+
+## Prerequisites
+
+- **Operating System**: Ubuntu 22.04
+- **ROS2 Distribution**: Humble Hawksbill (Desktop)
+- **Python**: 3.10 (Conda)
+- **MuJoCo**: 3.7.0
 
 <a name="installation"></a>
 
@@ -103,16 +145,7 @@ Streamlit 페이지가 기본 포트 `8501`에 열립니다. 아래 명령은 [�
 미션별 성공 여부와 수행 시간은 터미널과 `src/results/run_<날짜>-<시간>.json`에 기록됩니다.
 
 <details>
-<summary>코드 구조와 미션 개발</summary>
-
-| 구성 | 경로 | 역할 |
-| --- | --- | --- |
-| 실행기·입력 화면 | [`main.py`](src/main.py), [`web/`](src/web/) | 시뮬레이터와 웹 페이지 실행, 미션 순차 호출 |
-| 미션·판정 | [`mission_api.py`](src/mission_api.py), [`referee.py`](src/referee.py) | 공통 미션 인터페이스, 성공 판정, 결과 기록 |
-| 로봇과 경기장 | [`ros2_bridge/`](src/ros2_bridge/), [`environment/`](src/environment/) | MuJoCo 모델, G1 기본 보행 정책, ROS 2 센서와 제어 |
-| 팀 플래너 | [`custom/planner/planner.py`](src/custom/planner/planner.py) | `plan(instruction)`으로 미션 순서와 인자 반환 |
-| 팀 미션 | [`custom/`](src/custom/), [`bringup.launch.py`](src/custom/bringup.launch.py), [`robot.yaml`](src/custom/robot.yaml) | 미션별 `MissionN.run()`, 공통 노드 실행, 센서·정책 구성 |
-| 실행 설정 | [`main_config.yaml`](src/main_config.yaml), [`scenarios/`](src/scenarios/) | 실행 모드, 화면·판정 설정, 미션 환경 배치 |
+<summary>미션 API와 ROS 2 토픽</summary>
 
 `plan()`은 미션 번호 또는 `(번호, 인자)`를 순서대로 반환합니다. 예를 들어 `[(1, {"goal": [15.5, 18.0]}), (2, {"color": "green"}), 6]`에서 좌표와 색은 `self.params`로 전달됩니다. 미션은 `self.begin_mission(N)`으로 시작하고 `self.result()`를 반환합니다. 미션 4는 `self.result(rooms=[...])`로 방 이름도 반환합니다.
 
