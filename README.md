@@ -17,6 +17,7 @@ On December 21, 2026, 20 teams attempted six missions with **Unitree G1** and **
   - [📋 Competition Rules and Scoring](#competition-rules)
   - [🎲 Final Scenario Draw](#final-environment)
 - [🎬 Top 5 Replays](#top-five-replays)
+- [🏅 Awards](#awards)
 - [🏆 Competition Result Table](#results)
 
 <a name="components"></a>
@@ -316,6 +317,16 @@ Select a team card to watch its competition replay.
 | 3 | Ubun2 (Team 2) | [<img src="videos/top5/team-02.jpg" alt="Watch the Team 2 replay" width="300">](videos/top5/team-02.mp4?raw=true) |
 | 4 | 화요일 다섯시 (Team 15) | [<img src="videos/top5/team-15.jpg" alt="Watch the Team 15 replay" width="300">](videos/top5/team-15.mp4?raw=true) |
 | 5 | 침착맨즈 (Team 16) | [<img src="videos/top5/team-16.jpg" alt="Watch the Team 16 replay" width="300">](videos/top5/team-16.mp4?raw=true) |
+
+<a name="awards"></a>
+
+## 🏅 Awards
+
+| Award | Team | Overall Rank | Highlight |
+| --- | --- | ---: | :---: |
+| **Special Award** | 삐그덕 (Team 10) | 6th | [<img src="videos/awards/soccer-highlight.jpg" alt="Watch the Special Award soccer highlight for Team 10" width="300">](videos/awards/soccer_highlight.mp4?raw=true) |
+| **Excellence Award** | B2A3 (Team 12) | 2nd | — |
+| **Grand Prize** | 옥타 (Team 8) | 1st | — |
 
 <a name="results"></a>
 
