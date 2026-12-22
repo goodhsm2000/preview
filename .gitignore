@@ -1,0 +1,18 @@
+# ROS 2 / colcon build outputs
+/build/
+/install/
+/log/
+
+# Local Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated MuJoCo textures and local run records
+/src/environment/test_zone/texture_cache/
+/src/results/
+
+# Recorded Panda demonstrations and local training checkpoints
+/src/custom/mission_5/dataset/
+/src/custom/**/checkpoints/
