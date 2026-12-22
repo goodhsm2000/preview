@@ -15,6 +15,7 @@ On December 21, 2026, 20 teams attempted six missions with **Unitree G1** and **
 - [🏟️ Final Competition](#final-competition)
   - [🎯 Missions](#missions)
   - [📋 Competition Rules and Scoring](#competition-rules)
+  - [📄 Final Project Rulebook (PDF)](docs/final-project-rulebook.pdf)
   - [🎲 Final Scenario Draw](#final-environment)
 - [🎬 Top 5 Replays](#top-five-replays)
 - [🏅 Awards](#awards)
@@ -268,6 +269,8 @@ A goalkeeper moves side to side in front of the goal. It covers a lateral span o
 <a name="competition-rules"></a>
 
 ### 📋 Competition Rules and Scoring
+
+[Read the full Final Project Rulebook (PDF)](docs/final-project-rulebook.pdf) for detailed mission requirements, success criteria, and scoring rules.
 
 - **The English instruction** specified the mission order, the target coordinates for Mission 1, and the target color for Mission 2. It could also specify a search direction or order for Mission 4. Once the instruction was entered, the runner executed the missions in sequence without further manual input.
 - **Each team had to train every humanoid or manipulator action policy it used beyond the provided G1 walking policy.** Teams submitted the training code and data for their own policies.
