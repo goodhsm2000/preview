@@ -264,7 +264,7 @@ G1 finds a soccer ball placed at random and puts it in the goal. Teams could sco
 
 A goalkeeper moves side to side in front of the goal. It covers a lateral span of **2.9 m** and takes **3 seconds** to complete a round trip. G1 must account for the goalkeeper's motion when choosing the direction and timing of its shot.
 
-<img src="images/hidden-mission-6-goalkeeper.jpg" alt="Overhead view of the yellow goalkeeper in front of the goal and the green scoring region behind it." width="530">
+<img src="images/hidden-mission-6-goalkeeper-annotated.png" alt="Overhead view of the goalkeeper with a cyan dashed line marking its 2.9 m lateral travel span and a label showing the 3 s round trip." width="530">
 
 <a name="competition-rules"></a>
 
