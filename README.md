@@ -18,6 +18,7 @@ On December 21, 2026, 20 teams attempted six missions with **Unitree G1** and **
   - [📄 Final Project Rulebook (PDF)](docs/final-project-rulebook.pdf)
   - [🎲 Final Scenario Draw](#final-environment)
 - [🎬 Top 5 Replays](#top-five-replays)
+- [🎞️ Ranks 15–6 Highlights](#ranks-15-to-6-highlights)
 - [🏅 Awards](#awards)
 - [🏆 Competition Result Table](#results)
 - [💡 Additional Guides & Tips](#additional-guides)
@@ -324,14 +325,30 @@ Each team's full replay plays on a silent loop.
 | 4 | 화요일 다섯시 (Team 15) | <img src="videos/top5/team-15.webp" alt="Competition replay for Team 15, 화요일 다섯시" width="580"> |
 | 5 | 침착맨즈 (Team 16) | <img src="videos/top5/team-16.webp" alt="Competition replay for Team 16, 침착맨즈" width="580"> |
 
+<a name="ranks-15-to-6-highlights"></a>
+
+## 🎞️ Ranks 15–6 Highlights
+
+<img src="videos/highlights/ranks-15-to-6.webp" alt="Competition highlights from the teams ranked 15th through 6th, playing on a silent loop" width="640">
+
 <a name="awards"></a>
 
 ## 🏅 Awards
 
-| Award | Team | Overall Rank |
-| --- | --- | ---: |
-| **Grand Prize** | 옥타 (Team 8) | 1st |
-| **Excellence Award** | B2A3 (Team 12) | 2nd |
+<table>
+  <tr>
+    <td align="center" width="350">
+      <h3>🥇 1st Place</h3>
+      <p><strong>Grand Prize</strong></p>
+      <p>옥타 (Team 8)</p>
+    </td>
+    <td align="center" width="350">
+      <h3>🥈 2nd Place</h3>
+      <p><strong>Excellence Award</strong></p>
+      <p>B2A3 (Team 12)</p>
+    </td>
+  </tr>
+</table>
 
 ### Special Award
 
@@ -347,8 +364,8 @@ Final times include respawn penalties. `O` indicates a successful mission and `X
 
 | Rank | Team | Total Score | Final Time | M1 | M2 | M3 | M4 | M5 | M6 |
 | ---: | --- | ---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **1** | **옥타 (Team 8)** | **100** | **02:30.42** | O | O | O | O | O | O |
-| 2 | B2A3 (Team 12) | 100 | 03:09.52 | O | O | O | O | O | O |
+| **1** | **🥇 옥타 (Team 8)** | **100** | **02:30.42** | O | O | O | O | O | O |
+| **2** | **🥈 B2A3 (Team 12)** | **100** | **03:09.52** | O | O | O | O | O | O |
 | 3 | Ubun2 (Team 2) | 100 | 03:40.31 | O | O | O | O | O | O |
 | 4 | 화요일 다섯시 (Team 15) | 100 | 04:24.81 | O | O | O | O | O | O |
 | 5 | 침착맨즈 (Team 16) | 100 | 04:36.19 | O | O | O | O | O | O |
@@ -394,38 +411,6 @@ These overlays are visible in the viewer only. Sensor observations are unaffecte
 <a name="implementation-guide"></a>
 
 ### 🛠️ Implementation Guide
-
-#### Execution Flow
-
-```mermaid
----
-config:
-  theme: neutral
-  flowchart:
-    nodeSpacing: 24
-    rankSpacing: 26
-    padding: 8
----
-flowchart TD
-    subgraph Setup["Startup · main.py --llm-web"]
-        direction LR
-        Sim["Start MuJoCo and the ROS 2 bridge"] --> Bringup["Launch custom/bringup.launch.py once"]
-    end
-    subgraph Planning["Instruction to Plan"]
-        direction LR
-        Input["Submit an instruction in Streamlit"] --> Plan["plan(instruction) returns ordered mission steps"]
-    end
-    subgraph Execution["For Each Mission Step"]
-        direction LR
-        Run["MissionN.run() reads self.params and executes the mission"] --> Judge["Referee records the verdict and time"]
-    end
-    Setup --> Planning --> Execution --> Results["Finalize the JSON summary in src/results/"]
-    classDef default fill:#f8fafc,stroke:#94a3b8,color:#0f172a
-    style Setup fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
-    style Planning fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
-    style Execution fill:#f1f5f9,stroke:#cbd5e1,color:#1e293b
-    linkStyle default stroke:#64748b,stroke-width:1px
-```
 
 #### Directory Layout
 
