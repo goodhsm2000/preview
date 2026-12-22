@@ -311,25 +311,30 @@ panda_task:                    # mission 5: pencil and holder on the desk (world
 
 ## 🎬 Top 5 Replays
 
-Select a team card to watch its competition replay.
+Each team's full replay plays on a silent loop.
 
 | Rank | Team | Replay |
 | ---: | --- | :---: |
-| 1 | 옥타 (Team 8) | [<img src="videos/top5/team-08.jpg" alt="Watch the Team 8 replay" width="300">](videos/top5/team-08.mp4?raw=true) |
-| 2 | B2A3 (Team 12) | [<img src="videos/top5/team-12.jpg" alt="Watch the Team 12 replay" width="300">](videos/top5/team-12.mp4?raw=true) |
-| 3 | Ubun2 (Team 2) | [<img src="videos/top5/team-02.jpg" alt="Watch the Team 2 replay" width="300">](videos/top5/team-02.mp4?raw=true) |
-| 4 | 화요일 다섯시 (Team 15) | [<img src="videos/top5/team-15.jpg" alt="Watch the Team 15 replay" width="300">](videos/top5/team-15.mp4?raw=true) |
-| 5 | 침착맨즈 (Team 16) | [<img src="videos/top5/team-16.jpg" alt="Watch the Team 16 replay" width="300">](videos/top5/team-16.mp4?raw=true) |
+| 1 | 옥타 (Team 8) | <img src="videos/top5/team-08.webp" alt="Competition replay for Team 8, 옥타" width="580"> |
+| 2 | B2A3 (Team 12) | <img src="videos/top5/team-12.webp" alt="Competition replay for Team 12, B2A3" width="580"> |
+| 3 | Ubun2 (Team 2) | <img src="videos/top5/team-02.webp" alt="Competition replay for Team 2, Ubun2" width="580"> |
+| 4 | 화요일 다섯시 (Team 15) | <img src="videos/top5/team-15.webp" alt="Competition replay for Team 15, 화요일 다섯시" width="580"> |
+| 5 | 침착맨즈 (Team 16) | <img src="videos/top5/team-16.webp" alt="Competition replay for Team 16, 침착맨즈" width="580"> |
 
 <a name="awards"></a>
 
 ## 🏅 Awards
 
-| Award | Team | Overall Rank | Highlight |
-| --- | --- | ---: | :---: |
-| **Special Award** | 삐그덕 (Team 10) | 6th | [<img src="videos/awards/soccer-highlight.jpg" alt="Watch the Special Award soccer highlight for Team 10" width="300">](videos/awards/soccer_highlight.mp4?raw=true) |
-| **Excellence Award** | B2A3 (Team 12) | 2nd | — |
-| **Grand Prize** | 옥타 (Team 8) | 1st | — |
+| Award | Team | Overall Rank |
+| --- | --- | ---: |
+| **Grand Prize** | 옥타 (Team 8) | 1st |
+| **Excellence Award** | B2A3 (Team 12) | 2nd |
+
+### Special Award
+
+**삐그덕 (Team 10)** · 6th overall
+
+<img src="videos/awards/soccer-highlight.webp" alt="Special Award highlight of Team 10 scoring past the moving goalkeeper" width="580">
 
 <a name="results"></a>
 
