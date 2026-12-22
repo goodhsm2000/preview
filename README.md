@@ -20,6 +20,8 @@ On December 21, 2026, 20 teams attempted six missions with **Unitree G1** and **
 - [🎬 Top 5 Replays](#top-five-replays)
 - [🏅 Awards](#awards)
 - [🏆 Competition Result Table](#results)
+- [⌨️ MuJoCo Viewer Controls](#viewer-controls)
+- [🛠️ Implementation Guide](#implementation-guide)
 
 <a name="components"></a>
 
@@ -365,3 +367,168 @@ Final times include respawn penalties. `O` indicates a successful mission and `X
 | 19 | 딸깍 (Team 3) | 25 | 06:37.35 | O | X | X | O | X | X |
 | 20 | WhereAmI? (Team 14) | 25 | 16:25.65 | O | O | X | X | X | X |
 | | **Mean / Success Rate** | **77.25** | **08:07.42** | **95%** | **95%** | **75%** | **90%** | **65%** | **60%** |
+
+<a name="viewer-controls"></a>
+
+## ⌨️ MuJoCo Viewer Controls
+
+| Key | Action |
+| :---: | --- |
+| `1`–`6` | Move G1 to the corresponding mission's starting point. |
+| `G` | Press `G`, then double-click the floor to place G1 there. Press `G` again to cancel. |
+| `B` | Respawn G1 at the default starting pose `(16, 11)`, yaw `0°`. This counts as a respawn. |
+| `R` | Draw a new target point, cone order and target color, room layout, ball, pencil and holder positions, and cliff gap order. G1 stays in place. The gap order stays fixed while G1 is on the cliff course. |
+| `J` | Toggle the green success regions. |
+| `K` | Toggle the random spawn regions, including the tabletop zones. |
+| `F` | Toggle the world origin, G1 start frame, door centers, and cone centers. |
+
+These overlays are visible in the viewer only. Sensor observations are unaffected.
+
+<a name="implementation-guide"></a>
+
+## 🛠️ Implementation Guide
+
+### Execution Flow
+
+```mermaid
+flowchart TD
+    subgraph Setup["Startup · main.py --llm-web"]
+        direction LR
+        Sim["Start MuJoCo and the ROS 2 bridge"] --> Bringup["Launch custom/bringup.launch.py once"]
+    end
+    subgraph Planning["Instruction to Plan"]
+        direction LR
+        Input["Submit an instruction in Streamlit"] --> Plan["plan(instruction) returns ordered mission steps"]
+    end
+    subgraph Execution["For Each Mission Step"]
+        direction LR
+        Run["MissionN.run() reads self.params and executes the mission"] --> Judge["Referee records the verdict and time"]
+    end
+    Setup --> Planning --> Execution --> Results["Finalize the JSON summary in src/results/"]
+```
+
+### Directory Layout
+
+```text
+src/
+├── custom/                          Team code and runtime assets
+│   ├── planner/planner.py           plan(instruction) → ordered mission steps
+│   ├── mission_N/mission_N.py       MissionN(Mission).run(), one module per mission (1–6)
+│   ├── bringup.launch.py            Shared ROS 2 nodes
+│   ├── robot.yaml                   Sensors, walking limits, and policy paths
+│   ├── requirements.txt            Python dependencies
+│   └── ros_packages.txt            Additional apt and ROS 2 packages
+├── main.py, mission_api.py          Runner and shared mission API
+├── referee.py                       Judging, timing, and result logs
+├── main_config.yaml, scenarios/     Run settings and arena layouts
+├── web/                             Streamlit instruction page
+├── ros2_bridge/, environment/       Simulator bridge, robots, and arena assets
+├── setup/                           Environment and dependency installers
+├── tools/                           Panda demonstration collection and conversion
+└── openpi/                          Reference code for policy training and serving
+```
+
+Put team-specific code, maps, model files, and ROS 2 packages under `src/custom/`. The runner loads missions and the planner from the paths above. Keep the `MissionN` class name, the `plan(instruction)` function, and `bringup.launch.py` at their expected entry points.
+
+### Writing a Mission
+
+Keep the starter module's imports and standalone entry point. The example below shows how Mission 2 subscribes to the camera and reads its target color. Implement cone detection and navigation inside `run()`.
+
+```python
+from rclpy.qos import qos_profile_sensor_data
+from sensor_msgs.msg import Image
+
+
+class Mission2(Mission):
+    MISSION = 2
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.image = None
+        self.create_subscription(
+            Image, "/camera/color/image_raw", self.on_image, qos_profile_sensor_data
+        )
+
+    def on_image(self, msg: Image) -> None:
+        self.image = msg
+
+    def run(self) -> MissionResult:
+        self.begin_mission(self.MISSION)
+        color = self.params.get("color") or self.m2_color
+        self.log(f"Target cone: {color}")
+        # Detect the target cone in self.image, then navigate and stop.
+        self.stop()
+        return self.result()
+```
+
+- `begin_mission()` prepares the mission objects without moving G1. ROS 2 callbacks run in the background during `run()`.
+- Set timeouts for sensor data and server responses so the runner can advance to the next mission. Stop G1 before returning the result for judging.
+- For Mission 4, return the three room labels in descending world-frame y order using `self.result(rooms=[...])`.
+
+### Writing the Planner
+
+Implement `plan(instruction)` in [`custom/planner/planner.py`](src/custom/planner/planner.py). For an instruction to approach the blue cone, score a goal, and then walk to `(14.2, 7.7)`, the return value is:
+
+```python
+[(2, {"color": "blue"}), 6, (1, {"goal": [14.2, 7.7]})]
+```
+
+| Entry | Meaning |
+| --- | --- |
+| `N` | Run mission N with no arguments. Mission IDs range from `1` to `6`. |
+| `(N, {...})` | Pass the argument dictionary to that mission as `self.params`. |
+| Mission 1 `goal` | `[x, y]` in world coordinates, in meters. |
+| Mission 2 `color` | `"green"`, `"blue"`, or `"orange"`. |
+
+In `--llm-web` mode, extract the target coordinates and cone color from the instruction. The practice fields `self.m1_goal` and `self.m2_color` are `None` in that mode.
+
+### Launching Shared ROS 2 Nodes
+
+Add localization, navigation, or perception nodes to `LaunchDescription([...])` in [`custom/bringup.launch.py`](src/custom/bringup.launch.py). `main.py` launches it once after the simulator is ready and shuts it down when the runner exits. The nodes can serve every mission in the plan.
+
+### Sensor Placement
+
+Use the `sensors` section of [`custom/robot.yaml`](src/custom/robot.yaml) to change camera and LiDAR mounts.
+
+| Sensor | Settings | Default |
+| --- | --- | --- |
+| G1 D435i camera (`sensors.g1.camera`) | `pitch_deg`, `forward_m`, `up_m` | 15° down, 0 m forward, 0 m up |
+| G1 Ouster LiDAR (`sensors.g1.lidar`) | `up_m` | 0 m vertical offset |
+| Panda third-person camera (`sensors.panda.agentview`) | `pos`, `quat`, `fovy` | Desk-facing pose in the Panda base frame, 46° vertical field of view |
+| Panda wrist camera (`sensors.panda.wrist`) | `pos`, `quat`, `fovy` | Pose in the hand frame, 75° vertical field of view |
+
+Camera quaternions use `(w, x, y, z)` order. See `robot.yaml` for the complete default poses.
+
+### Adding Dependencies
+
+| Dependency | Where to declare it | How to apply it from the repository root |
+| --- | --- | --- |
+| Python | [`src/custom/requirements.txt`](src/custom/requirements.txt) | `HAIC_ENV=haic_team bash src/setup/install_conda_env.sh` |
+| apt or ROS 2 | [`src/custom/ros_packages.txt`](src/custom/ros_packages.txt) | `bash src/setup/install_ros_deps.sh` |
+| Team ROS 2 package | `src/custom/<package>/package.xml` | Run the setup scripts, then build with `colcon build --symlink-install`. |
+
+Keep runtime assets with the team code. Resolve paths relative to the module that uses them, for example `Path(__file__).resolve().parent / "maps" / "map.yaml"`.
+
+### Walking Policy and Speed Limits
+
+The `walking` section of [`custom/robot.yaml`](src/custom/robot.yaml) is read at startup. `main.py` passes the settings to the simulator as `--policy` and `--max-vel`.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `walking.policy` | `null` | Use the [provided 29-DoF walking policy](src/environment/robots/control/g1/walking/g1_29dof_velocity.onnx). To select your own ONNX policy, give its path relative to `src/custom/`. |
+| `walking.max_vel.vx` | `0.6` m/s | Forward velocity limit for `/cmd_vel`. |
+| `walking.max_vel.vy` | `0.4` m/s | Lateral velocity limit for `/cmd_vel`. |
+| `walking.max_vel.wz` | `0.7` rad/s | Yaw-rate limit for `/cmd_vel`. |
+
+A replacement must match the [29-DoF policy interface](src/ros2_bridge/tools/g1_walk_policy_29dof.py). Its observations include base angular velocity, gravity direction, commanded velocity, gait phase, joint position offsets, joint velocities, and the previous action. The output contains targets for 29 joints. Practice with `--sim-only` and [keyboard teleoperation](src/environment/robots/control/g1/teleop_wasd.py) when checking a policy or speed setting.
+
+### Additional Policy Files
+
+List additional policy files or directories under `policies` in `robot.yaml` using paths relative to `src/custom/`.
+
+```yaml
+policies:
+  my_action: models/my_action.onnx
+```
+
+`main.py` checks that the configured paths exist. Mission code receives resolved `Path` objects, such as `self.policies["my_action"]`, and loads its own policy. Send G1 joint targets through `/g1/joint_command` when the policy controls the joints directly.
