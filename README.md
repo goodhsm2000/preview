@@ -14,12 +14,14 @@ On December 21, 2026, 20 teams attempted six missions with **Unitree G1** and **
 - [🚀 Usage](#usage)
 - [🏟️ Final Competition](#final-competition)
   - [🎯 Missions](#missions)
+  - [📋 Competition Rules and Scoring](#competition-rules)
   - [🎲 Final Scenario Draw](#final-environment)
+- [🎬 Top 5 Replays](#top-five-replays)
 - [🏆 Competition Result Table](#results)
 
 <a name="components"></a>
 
-## Components
+## 🧩 Components
 
 ### 1. [`src/environment/`](src/environment/)
 
@@ -71,7 +73,7 @@ Tools for collecting Panda demonstrations and preparing datasets for policy trai
 
 <a name="prerequisites"></a>
 
-## Prerequisites
+## 🖥️ Prerequisites
 
 - **Operating System**: Ubuntu 22.04
 - **ROS 2 Distribution**: Humble Hawksbill (Desktop)
@@ -80,7 +82,7 @@ Tools for collecting Panda demonstrations and preparing datasets for policy trai
 
 <a name="installation"></a>
 
-## Installation
+## 📥 Installation
 
 Set up ROS 2 Humble Desktop and Conda, then use the scripts below to install the ROS 2 dependencies and create the Python environment.
 
@@ -106,7 +108,7 @@ colcon build --symlink-install
 
 <a name="usage"></a>
 
-## Usage
+## 🚀 Usage
 
 ### Launch the Arena
 
@@ -144,30 +146,51 @@ Mission outcomes and elapsed times are printed in the terminal and saved to `src
 <details>
 <summary>Mission API and ROS 2 Topics</summary>
 
-`plan()` returns an ordered list of mission numbers or `(number, arguments)` pairs. In `[(1, {"goal": [15.5, 18.0]}), (2, {"color": "green"}), 6]`, the runner passes the target coordinates and cone color to the respective missions through `self.params`. A mission starts with `self.begin_mission(N)` and returns `self.result()`. Mission 4 also returns its room labels through `self.result(rooms=[...])`.
+| Mission API | Purpose |
+| --- | --- |
+| `plan(instruction)` | Return mission IDs or `(ID, arguments)` pairs in execution order. The runner makes the arguments available as `self.params`. |
+| `self.begin_mission(N)` | Start Mission N. |
+| `self.result()` | Return the result. Use `self.result(rooms=[...])` to return room labels in Mission 4. |
+| `self.pose()` | Read G1's pose when localization publishes the `map → pelvis` transform. |
 
-Subscribe to G1 sensor topics such as `/lidar/points`, `/camera/color/image_raw`, `/camera/depth/image_raw`, and `/imu` using `qos_profile_sensor_data`. Send walking commands to `/cmd_vel`, joint targets to `/g1/joint_command`, and joint gains to `/g1/joint_gains`. When the localization node publishes the `map → pelvis` transform, `self.pose()` can read G1's pose. Use `/g1/respawned` to reset localization after a respawn. The `/odom` topic enabled by `--ground-truth` is for local debugging only.
+| ROS 2 interface | Topics |
+| --- | --- |
+| G1 sensors | `/lidar/points`, `/camera/color/image_raw`, `/camera/depth/image_raw`, `/imu` |
+| G1 control | `/cmd_vel`, `/g1/joint_command`, `/g1/joint_gains` |
+| Panda cameras | `/panda/agentview/image_raw`, `/panda/wrist_camera/image_raw` |
+| Panda control | `/panda/joint_command`, `/panda/gripper_command`, `/panda/eef_delta_command` |
+| Respawn notification | `/g1/respawned` |
 
-Panda's camera topics are `/panda/agentview/image_raw` and `/panda/wrist_camera/image_raw`. Use `/panda/joint_command`, `/panda/gripper_command`, and `/panda/eef_delta_command` to control the arm and gripper.
+Use `qos_profile_sensor_data` for sensor subscriptions. `--ground-truth` enables `/odom` for local debugging.
 
 </details>
 
 <details>
 <summary>Panda Demonstration Collection and Policy Training</summary>
 
-Run the following command from `src/`. On an iPhone connected to the same network, use the TeleDex app to scan the QR code displayed in the terminal.
+1. Install **TeleDex** from the App Store. Connect the iPhone and simulator PC to the same network.
+2. Start the collector from `src/`.
 
-```bash
-python tools/collect_panda.py
-```
+   ```bash
+   python tools/collect_panda.py
+   ```
 
-Press **A** in the app to save a successful demonstration or **B** to discard the current demonstration and advance to the next layout. The collector saves both camera streams, robot states, and actions as HDF5 files under `src/custom/mission_5/dataset/`. The [conversion script](src/tools/convert_panda_hdf5_to_lerobot.py) converts successful episodes to a LeRobot dataset. See the [OpenPI README](src/openpi/README.md) for policy training and serving.
+3. Scan the terminal's QR code in TeleDex and tap **Connect**. Hold the phone face up and tap **Go**.
+4. Move the phone to guide the arm. Tap **Toggle** to open or close the gripper, **Button A** to save a successful demonstration, or **Button B** to discard it.
+
+| App Store | TeleDex controls | Recorded front and wrist views |
+| :---: | :---: | :---: |
+| <img src="images/teledex-app-store.jpg" alt="The TeleDex listing by Omar Rayyan in the iPhone App Store." width="156"> | <img src="images/teledex-controls.jpg" alt="TeleDex pose display and the Toggle, Button A, and Button B controls." width="109"> | <img src="images/panda-demonstration-cameras.jpg" alt="Front and wrist camera views of Panda holding a pencil above the holder." width="393"> |
+
+The collector saves each episode as an HDF5 file in `src/custom/mission_5/dataset/` with both camera streams, robot state, and actions.
+
+[Convert successful episodes to LeRobot](src/tools/convert_panda_hdf5_to_lerobot.py) · [Train and serve policies with OpenPI](src/openpi/README.md)
 
 </details>
 
 <a name="final-competition"></a>
 
-## Final Competition
+## 🏟️ Final Competition
 
 ### Competition Arena
 
@@ -241,31 +264,19 @@ A goalkeeper moves side to side in front of the goal. It covers a lateral span o
 
 <img src="images/hidden-mission-6-goalkeeper.jpg" alt="Overhead view of the yellow goalkeeper in front of the goal and the green scoring region behind it." width="530">
 
-_Arena and mission illustrations come from pages 5, 9, 11, 13, 16, and 20 of the Final Project Rulebook and slides 11, 14, and 17 of the ROBOT GAME 101 presentation._
+<a name="competition-rules"></a>
 
-### Competition Rules and Scoring
+### 📋 Competition Rules and Scoring
 
 - **The English instruction** specified the mission order, the target coordinates for Mission 1, and the target color for Mission 2. It could also specify a search direction or order for Mission 4. Once the instruction was entered, the runner executed the missions in sequence without further manual input.
-- **Teams used sensor data and their own estimates to perform the missions.** The referee used simulator state for judging. LLMs and VLMs ran on the teams' GPU servers, and teams trained their own action policies for any motions beyond the provided G1 locomotion policy.
+- **Each team had to train every humanoid or manipulator action policy it used beyond the provided G1 walking policy.** Teams submitted the training code and data for their own policies.
+- **During policy inference and mission execution, teams used sensor data and estimates derived from it.** This rule covered controller inputs and LLM/VLM prompts. Simulator ground truth, including exact foot contacts and pelvis poses, was restricted to policy training and referee scoring. Teams ran their LLMs and VLMs on their assigned GPU servers.
 - **Ranks were based on points earned from successful missions.** The time limit was **30 minutes**. Ties went to the team with the shorter final time, measured from instruction submission to the last verdict and adjusted for penalties.
 - **Each respawn added 30 seconds to the final time.** If G1's pelvis height stayed below 0.30 m or its tilt stayed above 60° for five seconds, it respawned at `(16, 11)` with a heading of `0°`. The cone order, room layout, and ball position were randomized again. The third respawn ended the run.
 
-<details>
-<summary>Final Scenario Release and Evaluation Schedule</summary>
-
-| Date and time (KST) | Event |
-| --- | --- |
-| December 18, 19:59 | Deadline for team code and for training code and data used for the submitted policies |
-| December 18, 20:00 | Release of the randomized scenario used by all teams |
-| December 18, 23:59 | Deadline for team planner prompts |
-| December 19–20 | Team runs recorded on the evaluation laptops |
-| December 21 | Results broadcast and awards ceremony |
-
-</details>
-
 <a name="final-environment"></a>
 
-### Final Scenario Draw
+### 🎲 Final Scenario Draw
 
 The target point, cone order and target color, gap order, room layout, and initial positions of the pencil, holder, and ball were sampled at random. The organizers selected the **ninth draw** as the final scenario and released it at 20:00 on December 18, after the code submission deadline. Every team started with this layout.
 
@@ -277,10 +288,6 @@ The target point, cone order and target color, gap order, room layout, and initi
 <summary>Final Scenario (YAML)</summary>
 
 ```yaml
-# val_861 mission scenario -- the organiser's; loaded by the simulator
-# (main_config.yaml scenario.file) so every team gets the same scene.
-# written 2026-12-18T18:53:43+09:00: Final layout applied after 9 random draws
-
 m1_goal: [14.7095, 2.2859, 90.0]        # mission 1 goal: world x, y, yaw_deg
 m2_color: blue             # mission 2 target cone: green | blue | orange
 cone_order: [green, orange, blue]   # cone colours left -> right (x 14.0, 15.5, 17.0)
@@ -296,15 +303,23 @@ panda_task:                    # mission 5: pencil and holder on the desk (world
 
 </details>
 
-To open the arena with the same layout, run the following command from `src/`.
+<a name="top-five-replays"></a>
 
-```bash
-python main.py --sim-only --scenario ../final_env/final.yaml
-```
+## 🎬 Top 5 Replays
+
+Select a team card to watch its competition replay.
+
+| Rank | Team | Replay |
+| ---: | --- | :---: |
+| 1 | 옥타 (Team 8) | [<img src="videos/top5/team-08.jpg" alt="Watch the Team 8 replay" width="300">](videos/top5/team-08.mp4?raw=true) |
+| 2 | B2A3 (Team 12) | [<img src="videos/top5/team-12.jpg" alt="Watch the Team 12 replay" width="300">](videos/top5/team-12.mp4?raw=true) |
+| 3 | Ubun2 (Team 2) | [<img src="videos/top5/team-02.jpg" alt="Watch the Team 2 replay" width="300">](videos/top5/team-02.mp4?raw=true) |
+| 4 | 화요일 다섯시 (Team 15) | [<img src="videos/top5/team-15.jpg" alt="Watch the Team 15 replay" width="300">](videos/top5/team-15.mp4?raw=true) |
+| 5 | 침착맨즈 (Team 16) | [<img src="videos/top5/team-16.jpg" alt="Watch the Team 16 replay" width="300">](videos/top5/team-16.mp4?raw=true) |
 
 <a name="results"></a>
 
-## Competition Result Table
+## 🏆 Competition Result Table
 
 Final times include respawn penalties. `O` indicates a successful mission and `X` indicates zero points.
 
