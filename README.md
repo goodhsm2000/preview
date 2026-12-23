@@ -279,7 +279,6 @@ A goalkeeper moves side to side in front of the goal. It covers a lateral span o
 - **The English instruction** specified the mission order, the target coordinates for Mission 1, and the target color for Mission 2. It could also specify a search direction or order for Mission 4. Once the instruction was entered, the runner executed the missions in sequence without further manual input.
 - **Each team had to train every humanoid or manipulator action policy it used beyond the provided G1 walking policy.** Teams submitted the training code and data for their own policies.
 - **Simulator ground truth was allowed during policy training and prohibited during competition runs.** During inference and mission execution, teams had to rely on sensor readings or sensor-based estimates for robot state, such as foot contact and pelvis pose. This rule applied to all policies, including the provided G1 walking policy, as well as to controller inputs and LLM/VLM prompts.
-- **Teams ran their LLMs and VLMs on their assigned GPU servers.**
 - **Ranks were based on points earned from successful missions.** The time limit was **30 minutes**. Ties went to the team with the shorter final time, measured from instruction submission to the last verdict and adjusted for penalties.
 - **Each respawn added 30 seconds to the final time.** If G1's pelvis height stayed below 0.30 m or its tilt stayed above 60° for five seconds, it respawned at `(16, 11)` with a heading of `0°`. The cone order, room layout, and ball position were randomized again. The third respawn ended the run.
 
