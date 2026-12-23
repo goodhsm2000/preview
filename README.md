@@ -288,12 +288,12 @@ A goalkeeper moves side to side in front of the goal. It covers a lateral span o
 
 **Random elements**
 
-- Navigation target point
-- Cone order and target cone color
-- Order of the gap widths
-- Room layout
-- Starting positions and orientations of the pencil and holder
-- Starting position of the soccer ball
+- Navigation target point (Mission 1)
+- Cone order and target cone color (Mission 2)
+- Order of the gap widths (Mission 3)
+- Room layout (Mission 4)
+- Starting positions and orientations of the pencil and holder (Mission 5)
+- Starting position of the soccer ball (Mission 6)
 
 The organizers selected the **10th randomized layout** as the final scenario.
 
