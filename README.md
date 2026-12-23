@@ -286,7 +286,16 @@ A goalkeeper moves side to side in front of the goal. It covers a lateral span o
 
 ### 🎲 Final Scenario Draw
 
-The target point, cone order and target color, gap order, room layout, and initial positions of the pencil, holder, and ball were sampled at random. The organizers selected the **ninth draw** as the final scenario and released it at 20:00 on December 18, after the code submission deadline. Every team started with this layout.
+**Random elements**
+
+- Navigation target point
+- Cone order and target cone color
+- Order of the gap widths
+- Room layout
+- Starting positions and orientations of the pencil and holder
+- Starting position of the soccer ball
+
+The organizers selected the **10th randomized layout** as the final scenario.
 
 <img src="final_env/final_env.png" alt="Final arena selected by the draw, showing the navigation target on the right side of the corridor, the success area in front of the blue cone, and the ball's starting position on the soccer field." width="760">
 
